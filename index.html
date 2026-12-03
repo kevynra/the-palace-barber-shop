@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Palace Barber Shop — Villa Colombia, Cali</title>
+  <meta name="description" content="The Palace Barber Shop en Villa Colombia, Cali. Cortes de precisión, fade y cuidado de barba. 4.9 estrellas en Google (126 reseñas). Cl. 52 #12-50." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Raleway:wght@400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Scroll progress hairline -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Editorial custom cursor (desktop pointers) -->
+  <div class="editorial-cursor" id="editorialCursor" aria-hidden="true">
+    <span class="editorial-cursor__label" id="cursorLabel"></span>
+  </div>
+
+  <!-- Persistent 3D WebGL Layer (Clipper, Barber Scissors & Straight Razor) -->
+  <canvas id="barber-3d-canvas" class="barber-3d-canvas" aria-hidden="true"></canvas>
+
+  <!-- Persistent Transparent Top Navigation (66px, zero fill, dynamic ink) -->
+  <header class="top-nav is-over-dark" id="topNav">
+    <div class="top-nav__inner">
+      <a href="#hero" class="top-nav__brand" data-bind="business.shortName">the palace</a>
+
+      <div class="top-nav__locale" aria-label="Selector de idioma">
+        <button type="button" class="locale-btn is-active" data-lang="es">ES</button>
+        <button type="button" class="locale-btn" data-lang="en">EN</button>
+      </div>
+
+      <nav class="top-nav__menu" aria-label="Navegación principal">
+        <a href="#espacio" class="nav-link" data-i18n="nav.space">ESPACIO</a>
+        <a href="#manifiesto" class="nav-link" data-i18n="nav.craft">OFICIO</a>
+        <a href="#servicios" class="nav-link" data-i18n="nav.services">SERVICIOS</a>
+        <a href="#resenas" class="nav-link" data-i18n="nav.reviews">RESEÑAS</a>
+        <a href="#ubicacion" class="nav-link" data-i18n="nav.contact">UBICACIÓN</a>
+      </nav>
+
+      <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Abrir menú" aria-expanded="false">
+        MENU
+      </button>
+    </div>
+  </header>
+
+  <!-- Full-screen Mobile Menu Overlay -->
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <nav class="mobile-drawer__nav">
+      <a href="#espacio" class="mobile-drawer__link" data-i18n="nav.space">ESPACIO</a>
+      <a href="#manifiesto" class="mobile-drawer__link" data-i18n="nav.craft">OFICIO</a>
+      <a href="#servicios" class="mobile-drawer__link" data-i18n="nav.services">SERVICIOS</a>
+      <a href="#resenas" class="mobile-drawer__link" data-i18n="nav.reviews">RESEÑAS</a>
+      <a href="#ubicacion" class="mobile-drawer__link" data-i18n="nav.contact">UBICACIÓN</a>
+    </nav>
+    <div class="mobile-drawer__footer">
+      <a href="https://wa.me/573017419663?text=Hola%20The%20Palace%20Barber%20Shop%2C%20quiero%20agendar%20una%20cita." target="_blank" rel="noopener noreferrer" class="ghost-pill ghost-pill--dark" data-i18n="hero.cta" data-wa-link="general">Agendar cita</a>
+    </div>
+  </div>
+
+  <main>
+    <!-- 1. HERO — Full-viewport dark canvas with liquid iridescent backdrop + 3D tools -->
+    <section class="hero" id="hero" data-theme="dark">
+      <canvas id="iridescent-canvas" class="hero__canvas" aria-hidden="true"></canvas>
+      <div class="hero__scrim" aria-hidden="true"></div>
+
+      <div class="hero__center" id="heroTitleWrap">
+        <h1 class="hero__display">
+          <span class="hero-line-mask"><span class="hero-line-inner">The</span></span>
+          <span class="hero-line-mask"><span class="hero-line-inner">Palace</span></span>
+        </h1>
+      </div>
+
+      <!-- Bottom-left rotating circular scroll indicator -->
+      <a href="#manifiesto" class="scroll-badge" aria-label="Deslizar hacia abajo">
+        <svg viewBox="0 0 120 120" class="scroll-badge__svg" aria-hidden="true">
+          <defs>
+            <path id="scrollCirclePath" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
+          </defs>
+          <text class="scroll-badge__text">
+            <textPath href="#scrollCirclePath" startOffset="0%">
+              SCROLL DOWN · VILLA COLOMBIA · CALI ·
+            </textPath>
+          </text>
+        </svg>
+        <span class="scroll-badge__arrow" aria-hidden="true">↓</span>
+      </a>
+
+      <!-- Bottom-right ghost pill CTA -->
+      <div class="hero__action">
+        <a
+          href="https://wa.me/573017419663?text=Hola%20The%20Palace%20Barber%20Shop%2C%20quisiera%20agendar%20un%20turno."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ghost-pill ghost-pill--dark magnetic-pill"
+          data-i18n="hero.cta"
+          data-wa-link="general"
+          data-cursor="WHATSAPP"
+        >
+          Agendar cita
+        </a>
+      </div>
+    </section>
+
+    <!-- Kinetic Velocity Marquee Strip -->
+    <div class="marquee-band" data-theme="dark" aria-hidden="true">
+      <div class="marquee-track" id="marqueeTrackTop">
+        <span>THE PALACE BARBER SHOP · VILLA COLOMBIA · CALI · FADE DE PRECISIÓN · NAVAJA · 4.9 ★ GOOGLE · CL. 52 #12-50 ·&nbsp;</span>
+        <span>THE PALACE BARBER SHOP · VILLA COLOMBIA · CALI · FADE DE PRECISIÓN · NAVAJA · 4.9 ★ GOOGLE · CL. 52 #12-50 ·&nbsp;</span>
+      </div>
+      <div class="marquee-track marquee-track--reverse" id="marqueeTrackBottom">
+        <span>CORTE CLÁSICO · DEGRADADO · DISEÑO DE BARBA · ATENCIÓN DIRECTA · DESDE LAS 9:30 A. M. · @THE_PALACE_BARBER_12 ·&nbsp;</span>
+        <span>CORTE CLÁSICO · DEGRADADO · DISEÑO DE BARBA · ATENCIÓN DIRECTA · DESDE LAS 9:30 A. M. · @THE_PALACE_BARBER_12 ·&nbsp;</span>
+      </div>
+    </div>
+
+    <!-- 2. MANIFESTO — Pure White Paper surface, Whisper weight 300 -->
+    <section class="section section--light manifesto" id="manifiesto" data-theme="light">
+      <div class="container">
+        <div class="eyebrow-row gsap-fade">
+          <p class="eyebrow" data-i18n="manifesto.eyebrow" data-bind="manifesto.eyebrow">CALI, COLOMBIA · DESDE LAS 9:30 A. M.</p>
+          <!-- Animated minimal SVG scissors mark -->
+          <svg class="craft-glyph" viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+            <g class="craft-glyph__top">
+              <circle cx="12" cy="10" r="6" />
+              <line x1="17" y1="12" x2="56" y2="21" />
+            </g>
+            <g class="craft-glyph__bottom">
+              <circle cx="12" cy="22" r="6" />
+              <line x1="17" y1="20" x2="56" y2="11" />
+            </g>
+            <circle cx="31" cy="16" r="1.5" fill="currentColor" />
+          </svg>
+        </div>
+
+        <h2 class="heading-whisper gsap-parallax-text" data-i18n="manifesto.headline" data-bind="manifesto.headline">
+          Precisión en cada trazo. Un espacio en Villa Colombia donde el corte clásico y el fade moderno conviven sin prisa.
+        </h2>
+        <div class="manifesto__meta gsap-fade">
+          <p class="body-copy" data-i18n="manifesto.body" data-bind="manifesto.body">
+            En la Calle 52 #12-50 trabajamos el detalle a navaja y máquina con atención directa, ambiente tranquilo y la confianza de más de cien clientes en Cali.
+          </p>
+          <a href="#servicios" class="ghost-pill ghost-pill--light magnetic-pill" data-i18n="manifesto.cta" data-cursor="EXPLORAR">
+            Ver servicios
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EL ESPACIO & GALERÍA — GSAP ScrollTrigger Image Expansion + Parallax -->
+    <section class="section section--light gallery-section" id="espacio" data-theme="light">
+      <div class="container">
+        <div class="editorial-row">
+          <figure class="editorial-figure editorial-figure--wide parallax-frame" data-cursor="SALÓN">
+            <img
+              src="assets/interior-sillas.jpg"
+              alt="Interior de The Palace Barber Shop en Cali con sillas clásicas rojas, espejos amplios y estaciones en madera"
+              class="editorial-img parallax-img"
+              loading="lazy"
+            />
+          </figure>
+          <div class="editorial-row__caption parallax-caption">
+            <span class="caption-label" data-i18n="gallery.item1.tag">01 · EL SALÓN</span>
+            <p class="body-sm" data-i18n="gallery.item1.title">
+              Estaciones amplias, iluminación de estudio y sillones clásicos en Villa Colombia
+            </p>
+          </div>
+        </div>
+
+        <div class="asymmetric-grid">
+          <div class="asymmetric-grid__media">
+            <figure class="editorial-figure editorial-figure--tall parallax-frame" data-cursor="CALLE 52">
+              <img
+                src="assets/fachada-noche.jpg"
+                alt="Fachada nocturna de The Palace Barber Shop en Calle 52 #12-50 con letrero iluminado y poste de barbero"
+                class="editorial-img parallax-img"
+                loading="lazy"
+              />
+            </figure>
+            <div class="editorial-row__caption parallax-caption">
+              <span class="caption-label" data-i18n="gallery.item2.tag">02 · LA FACHADA</span>
+              <p class="body-sm" data-i18n="gallery.item2.title">Calle 52 #12-50, Comuna 8 — puerta abierta al barrio</p>
+            </div>
+          </div>
+
+          <div class="asymmetric-grid__text">
+            <div class="gsap-parallax-aside">
+              <h3 class="subheading" data-i18n="gallery.aside.title">
+                Técnica limpia, trato cercano.
+              </h3>
+              <p class="body-copy body-copy--muted" data-i18n="gallery.aside.body">
+                Cada silla está pensada para que entres sin afán. Degradados pulidos, perfilado de barba con navaja y productos profesionales para mantener el estilo todo el día.
+              </p>
+            </div>
+            <figure class="editorial-figure editorial-figure--inset parallax-frame editorial-inset-wrap" data-cursor="DETALLE">
+              <img
+                src="assets/estacion-barbero.jpg"
+                alt="Estación individual en The Palace Barber Shop con productos de barbería y sillón clásico"
+                class="editorial-img parallax-img"
+                loading="lazy"
+              />
+            </figure>
+            <div class="editorial-row__caption parallax-caption">
+              <span class="caption-label" data-i18n="gallery.item3.tag">03 · HERRAMIENTAS</span>
+              <p class="body-sm" data-i18n="gallery.item3.title">Acabado profesional en cada sesión</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3.5. INTERACTIVE 3D TOOLS STAGE (Mercury Graphite Card Architecture) -->
+    <section class="section section--onyx craft-stage" id="herramientas" data-theme="dark">
+      <div class="container">
+        <div class="craft-stage__header gsap-fade">
+          <div>
+            <span class="eyebrow eyebrow--ivory" data-i18n="tools.eyebrow">INTERACTIVO 3D · TOCA PARA EXPLORAR</span>
+            <h2 class="craft-stage__title" data-i18n="tools.title">Arsenal de precisión</h2>
+          </div>
+          <p class="craft-stage__sub" data-i18n="tools.subtitle">
+            Selecciona una herramienta para enfocar su modelo 3D en movimiento y conocer cómo trabajamos cada detalle.
+          </p>
+        </div>
+
+        <div class="craft-cards">
+          <button type="button" class="graphite-card is-active" data-focus-tool="clipper" data-cursor="3D MÁQUINA">
+            <span class="graphite-card__num">01 · FADE &amp; TAPER</span>
+            <h3 class="graphite-card__title" data-i18n="tools.t1.title">Máquina de precisión</h3>
+            <p class="graphite-card__desc" data-i18n="tools.t1.desc">
+              Cuchilla graduable y motor constante para degradados limpios sin líneas marcadas.
+            </p>
+          </button>
+
+          <button type="button" class="graphite-card" data-focus-tool="scissors" data-cursor="3D TIJERAS">
+            <span class="graphite-card__num">02 · TEXTURA &amp; CAÍDA</span>
+            <h3 class="graphite-card__title" data-i18n="tools.t2.title">Tijeras de barbero</h3>
+            <p class="graphite-card__desc" data-i18n="tools.t2.desc">
+              Corte a pulso en zona superior para respetar la forma natural y el peinado del cabello.
+            </p>
+          </button>
+
+          <button type="button" class="graphite-card" data-focus-tool="razor" data-cursor="3D NAVAJA">
+            <span class="graphite-card__num">03 · CONTORNO &amp; BARBA</span>
+            <h3 class="graphite-card__title" data-i18n="tools.t3.title">Navaja clásica</h3>
+            <p class="graphite-card__desc" data-i18n="tools.t3.desc">
+              Perfilado milimétrico en patillas, frente y barba con acabado suave en la piel.
+            </p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SERVICIOS — Full-bleed Obsidian dark band + 3D tools sweeping in -->
+    <section class="section section--dark services-section" id="servicios" data-theme="dark">
+      <div class="container">
+        <div class="services-header">
+          <h2 class="heading-anchor gsap-parallax-text" data-i18n="services.title">
+            Servicios<br />de la casa
+          </h2>
+          <div class="services-header__right gsap-fade">
+            <!-- Animated clipper silhouette -->
+            <svg class="clipper-glyph" viewBox="0 0 64 28" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+              <path d="M8 8 C14 5, 32 5, 42 7 L42 21 C32 23, 14 23, 8 20 Z" />
+              <line x1="46" y1="7" x2="46" y2="21" />
+              <g class="clipper-glyph__teeth">
+                <line x1="46" y1="9" x2="54" y2="9" />
+                <line x1="46" y1="12" x2="54" y2="12" />
+                <line x1="46" y1="15" x2="54" y2="15" />
+                <line x1="46" y1="18" x2="54" y2="18" />
+                <line x1="46" y1="21" x2="54" y2="21" />
+              </g>
+            </svg>
+            <p class="body-copy body-copy--light-muted" data-i18n="services.subtitle">
+              Selecciona el servicio que buscas para consultar disponibilidad y tarifa directamente por WhatsApp.
+            </p>
+          </div>
+        </div>
+
+        <ul class="services-list" id="servicesList" role="list"></ul>
+      </div>
+    </section>
+
+    <!-- 5. RESEÑAS / CONFIANZA — Pure White Paper surface -->
+    <section class="section section--light reviews-section" id="resenas" data-theme="light">
+      <div class="container">
+        <div class="reviews-layout">
+          <div class="reviews-metric gsap-fade">
+            <span class="eyebrow" data-i18n="reviews.eyebrow">REPUTACIÓN EN GOOGLE MAPS</span>
+            <div class="reviews-score" id="reviewsScore" data-bind="reviews.score">4.9</div>
+            <p class="body-sm" data-i18n="reviews.count" data-bind="reviews.countText">Basado en 126 opiniones verificadas en Cali</p>
+          </div>
+
+          <div class="reviews-statement gsap-fade">
+            <h2 class="heading-raleway" data-i18n="reviews.quote" data-bind="reviews.quote">
+              “Excelente atención, puntualidad y cortes limpios que hacen volver.”
+            </h2>
+            <p class="body-copy body-copy--muted" data-i18n="reviews.sub">
+              Mira nuestros últimos cortes en Instagram o agenda tu turno directo por WhatsApp para evitar esperas en horas pico.
+            </p>
+            <div class="reviews-actions">
+              <a
+                href="https://www.instagram.com/the_palace_barber_12/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ghost-pill ghost-pill--light"
+                data-bind-ig="button"
+                data-cursor="INSTAGRAM"
+              >
+                @the_palace_barber_12
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. UBICACIÓN & CONTACTO — Light surface transitioning to quiet compact footer -->
+    <section class="section section--light location-section" id="ubicacion" data-theme="light">
+      <div class="container">
+        <div class="location-grid">
+          <div class="location-main gsap-fade">
+            <span class="eyebrow" data-i18n="location.eyebrow">VISÍTANOS EN CALI</span>
+            <h2 class="heading-whisper-sm" data-i18n="location.title" data-bind="business.address">
+              Calle 52 #12-50<br />Villa Colombia
+            </h2>
+            <p class="body-copy body-copy--muted" data-i18n="location.desc">
+              A pocos pasos del Parque Villacolombia, en la Comuna 8. Escríbenos antes de pasar para confirmar turno disponible.
+            </p>
+            <div class="location-links">
+              <a
+                href="https://wa.me/573017419663?text=Hola%20The%20Palace%20Barber%20Shop%2C%20%C2%BFtienen%20disponibilidad%20hoy%3F"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ghost-pill ghost-pill--light"
+                data-i18n="location.whatsappCta"
+                data-wa-link="availability"
+                data-cursor="WHATSAPP"
+              >
+                Escribir por WhatsApp
+              </a>
+              <a
+                href="https://www.bing.com/maps/search?name=The+Palace+Barber+Shop&q=The+Palace+Barber+Shop+Cali&ppois=3.4477860927581787_-76.49922180175781_The+Palace+Barber+Shop"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline-free-link"
+                data-i18n="location.mapLink"
+                data-bind-map
+              >
+                Abrir mapa e indicaciones →
+              </a>
+            </div>
+          </div>
+
+          <div class="location-details gsap-fade">
+            <div class="detail-block">
+              <span class="detail-block__label" data-i18n="location.hoursLabel">HORARIO</span>
+              <p class="detail-block__value" data-i18n="location.hoursValue" data-bind="business.hoursLabel">Abre desde las 9:30 a. m.</p>
+              <p class="detail-block__muted" data-i18n="location.hoursNote" data-bind="business.hoursNote">Confirmar disponibilidad nocturna por WhatsApp</p>
+            </div>
+            <div class="detail-block">
+              <span class="detail-block__label" data-i18n="location.phoneLabel">TELÉFONO / WHATSAPP</span>
+              <a href="tel:+573017419663" class="detail-block__value underline-free-link" data-bind-phone>+57 301 7419663</a>
+            </div>
+            <div class="detail-block">
+              <span class="detail-block__label" data-i18n="location.zoneLabel">REFERENCIA</span>
+              <p class="detail-block__value" data-bind="business.landmark">Parque Villacolombia · Comuna 8</p>
+              <p class="detail-block__muted" data-bind="business.district">Cali, Valle del Cauca 760011</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Interactive Map (Satellite + Street + Dark Editorial) -->
+        <div class="map-module gsap-fade" id="mapModule">
+          <div class="map-toolbar">
+            <div class="map-toolbar__modes" role="group" aria-label="Estilo de mapa">
+              <button type="button" class="map-mode-btn is-active" data-map-layer="satellite" data-i18n="map.satellite">Satélite</button>
+              <button type="button" class="map-mode-btn" data-map-layer="streets" data-i18n="map.streets">Calles</button>
+              <button type="button" class="map-mode-btn" data-map-layer="dark" data-i18n="map.dark">Oscuro</button>
+            </div>
+            <button type="button" class="map-mode-btn map-mode-btn--recenter" id="mapRecenterBtn" data-i18n="map.recenter">
+              Centrar pin
+            </button>
+          </div>
+
+          <div class="map-frame" data-cursor="EXPLORAR MAPA">
+            <div id="palaceMap" class="palace-map" aria-label="Mapa interactivo de The Palace Barber Shop en Cali"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Compact 3-Column Editorial Footer (11px Felt Gray, no dividers) -->
+  <footer class="footer" data-theme="light">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__col">
+          <p class="footer__heading" data-bind="business.name">The Palace Barber Shop</p>
+          <p class="footer__line" data-bind="business.address">Cl. 52 #12-50, Villa Colombia</p>
+          <p class="footer__line" data-bind="business.district">Comuna 8, Cali 760011</p>
+          <p class="footer__line" data-bind="business.city">Valle del Cauca, Colombia</p>
+        </div>
+
+        <div class="footer__col">
+          <p class="footer__heading" data-i18n="footer.contactTitle">Contacto</p>
+          <p class="footer__line">
+            <a href="https://wa.me/573017419663" target="_blank" rel="noopener noreferrer" class="footer__link" data-wa-link="plain" data-bind-wa-label>WhatsApp +57 301 7419663</a>
+          </p>
+          <p class="footer__line">
+            <a href="https://www.instagram.com/the_palace_barber_12/" target="_blank" rel="noopener noreferrer" class="footer__link" data-bind-ig="footer">Instagram @the_palace_barber_12</a>
+          </p>
+          <p class="footer__line" data-i18n="footer.hours" data-bind="business.hoursLabel">Apertura 9:30 a. m.</p>
+        </div>
+
+        <div class="footer__col">
+          <p class="footer__heading" data-i18n="footer.legalTitle">Legal y sitio</p>
+          <p class="footer__line"><button type="button" class="footer__link" data-open-legal="terms" data-i18n="footer.terms">Términos y condiciones</button></p>
+          <p class="footer__line"><button type="button" class="footer__link" data-open-legal="privacy" data-i18n="footer.privacy">Política de privacidad</button></p>
+          <p class="footer__line"><button type="button" class="footer__link" data-open-legal="cookies" data-i18n="footer.cookies">Política de cookies</button></p>
+          <p class="footer__line"><a href="admin.html" class="footer__link" data-i18n="footer.admin">Panel del propietario</a></p>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <p class="footer__legal" data-i18n="footer.legal">
+          © 2026 The Palace Barber Shop — Cali, Colombia.
+        </p>
+        <button type="button" class="footer__link footer__cookie-reset" id="reopenCookiesBtn" data-i18n="footer.cookiePrefs">
+          Preferencias de cookies
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Floating Quick-Book Pill (appears on scroll on mobile) -->
+  <a
+    href="https://wa.me/573017419663?text=Hola%20The%20Palace%20Barber%20Shop%2C%20quisiera%20agendar%20un%20turno."
+    target="_blank"
+    rel="noopener noreferrer"
+    class="mobile-quickbook"
+    id="mobileQuickbook"
+    data-wa-link="general"
+    data-i18n="hero.cta"
+  >
+    Agendar cita
+  </a>
+
+  <!-- Cookie Consent Banner (Monopo Saigon Slate Pill Bar) -->
+  <aside class="cookie-banner is-hidden" id="cookieBanner" role="dialog" aria-label="Aviso de cookies">
+    <p class="cookie-banner__text" data-i18n="cookies.bannerText">
+      Utilizamos cookies técnicas y almacenamiento local para recordar tu idioma y ofrecerte una experiencia fluida. Consulta nuestros
+      <button type="button" class="cookie-banner__inline-link" data-open-legal="cookies" data-i18n="cookies.policyLink">términos y cookies</button>.
+    </p>
+    <div class="cookie-banner__actions">
+      <button type="button" class="cookie-banner__reject" id="cookieRejectBtn" data-i18n="cookies.reject">Solo esenciales</button>
+      <button type="button" class="filled-neutral-pill" id="cookieAcceptBtn" data-i18n="cookies.accept">Aceptar</button>
+    </div>
+  </aside>
+
+  <!-- Editorial Legal Modal (Terms, Privacy, Cookies) -->
+  <div class="legal-modal" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle" aria-hidden="true">
+    <div class="legal-modal__backdrop" id="legalModalBackdrop"></div>
+    <div class="legal-modal__panel">
+      <div class="legal-modal__header">
+        <div class="legal-tabs" role="tablist">
+          <button type="button" class="legal-tab is-active" data-legal-tab="terms" data-i18n="footer.terms">Términos y condiciones</button>
+          <button type="button" class="legal-tab" data-legal-tab="privacy" data-i18n="footer.privacy">Política de privacidad</button>
+          <button type="button" class="legal-tab" data-legal-tab="cookies" data-i18n="footer.cookies">Política de cookies</button>
+        </div>
+        <button type="button" class="ghost-pill ghost-pill--light legal-modal__close" id="legalCloseBtn" data-i18n="legal.close">Cerrar</button>
+      </div>
+      <h2 class="legal-modal__title" id="legalModalTitle">Términos y Condiciones</h2>
+      <div class="legal-modal__body" id="legalModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Libraries: Three.js + GSAP + ScrollTrigger + Leaflet -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+
+  <script src="config.js" defer></script>
+  <script src="storage.js" defer></script>
+  <script src="three-scene.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>

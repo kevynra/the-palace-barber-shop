@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel del Propietario — The Palace Barber Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <header class="admin-nav">
+    <div class="admin-nav__inner">
+      <div class="admin-nav__left">
+        <span class="admin-brand">the palace · panel</span>
+        <span class="mode-badge" id="modeBadge">MODO PRUEBA LOCAL</span>
+      </div>
+      <div class="admin-nav__right">
+        <a href="index.html" target="_blank" rel="noopener noreferrer" class="ghost-pill ghost-pill--light">Ver página</a>
+        <button type="button" class="underline-link is-hidden" id="logoutBtn">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <!-- Login View (visible when Supabase is active and user is not authenticated) -->
+    <section class="admin-login is-hidden" id="loginView">
+      <p class="eyebrow">ACCESO DEL PROPIETARIO</p>
+      <h1 class="admin-title">Inicia sesión para editar tu sitio</h1>
+      <p class="admin-sub">Usa el correo y contraseña creados en Supabase Auth para guardar cambios en vivo.</p>
+
+      <form id="loginForm" class="admin-form-narrow">
+        <label class="field">
+          <span class="field__label">Correo electrónico</span>
+          <input type="email" id="loginEmail" class="field__input" required placeholder="barberia@correo.com" />
+        </label>
+        <label class="field">
+          <span class="field__label">Contraseña</span>
+          <input type="password" id="loginPassword" class="field__input" required placeholder="••••••••" />
+        </label>
+        <p class="status-msg status-msg--error is-hidden" id="loginError"></p>
+        <button type="submit" class="ghost-pill ghost-pill--solid" id="loginSubmit">Entrar al panel</button>
+      </form>
+    </section>
+
+    <!-- Editor View -->
+    <section class="admin-editor is-hidden" id="editorView">
+      <div class="admin-header">
+        <div>
+          <p class="eyebrow">EDITOR SIN CÓDIGO</p>
+          <h1 class="admin-title">Administra tu barbería</h1>
+        </div>
+        <div class="admin-header__actions">
+          <button type="button" class="ghost-pill ghost-pill--light" id="resetBtn">Restaurar original</button>
+          <button type="button" class="ghost-pill ghost-pill--solid" id="saveBtn">Guardar cambios</button>
+        </div>
+      </div>
+
+      <div class="mode-notice" id="localNotice">
+        <strong>Modo prueba local:</strong> Estás editando en tu propio navegador (<code>localStorage</code>) para probar cómo funciona el panel. Cuando conectes <strong>Supabase</strong> en <code>config.js</code>, los cambios se publicarán en vivo para todos tus clientes y se pedirá contraseña.
+      </div>
+
+      <p class="status-msg is-hidden" id="saveStatus" role="status"></p>
+
+      <form id="editorForm" class="editor-sections">
+        <!-- 1. Datos de contacto y horario -->
+        <fieldset class="editor-block">
+          <legend class="editor-block__title">01 · Negocio, WhatsApp y Horario</legend>
+          <div class="field-grid">
+            <label class="field">
+              <span class="field__label">Nombre del negocio</span>
+              <input type="text" name="business.name" class="field__input" required />
+            </label>
+            <label class="field">
+              <span class="field__label">Marca corta (menú superior)</span>
+              <input type="text" name="business.shortName" class="field__input" required />
+            </label>
+            <label class="field">
+              <span class="field__label">Número WhatsApp (solo números con 57)</span>
+              <input type="text" name="business.whatsappNumber" class="field__input" required placeholder="573017419663" />
+            </label>
+            <label class="field">
+              <span class="field__label">Teléfono visible</span>
+              <input type="text" name="business.phoneDisplay" class="field__input" required placeholder="+57 301 7419663" />
+            </label>
+            <label class="field">
+              <span class="field__label">Horario principal</span>
+              <input type="text" name="business.hoursLabel" class="field__input" required />
+            </label>
+            <label class="field">
+              <span class="field__label">Nota de horario</span>
+              <input type="text" name="business.hoursNote" class="field__input" />
+            </label>
+            <label class="field">
+              <span class="field__label">Dirección</span>
+              <input type="text" name="business.address" class="field__input" required />
+            </label>
+            <label class="field">
+              <span class="field__label">Barrio / Referencia</span>
+              <input type="text" name="business.landmark" class="field__input" />
+            </label>
+            <label class="field">
+              <span class="field__label">Usuario de Instagram</span>
+              <input type="text" name="business.instagramHandle" class="field__input" />
+            </label>
+            <label class="field">
+              <span class="field__label">Enlace de Instagram</span>
+              <input type="url" name="business.instagramUrl" class="field__input" />
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- 2. Textos principales -->
+        <fieldset class="editor-block">
+          <legend class="editor-block__title">02 · Mensaje Principal</legend>
+          <div class="field-stack">
+            <label class="field">
+              <span class="field__label">Etiqueta superior</span>
+              <input type="text" name="manifesto.eyebrow" class="field__input" />
+            </label>
+            <label class="field">
+              <span class="field__label">Frase destacada</span>
+              <textarea name="manifesto.headline" rows="3" class="field__input field__textarea"></textarea>
+            </label>
+            <label class="field">
+              <span class="field__label">Descripción breve</span>
+              <textarea name="manifesto.body" rows="3" class="field__input field__textarea"></textarea>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- 3. Servicios y tarifas -->
+        <fieldset class="editor-block">
+          <div class="editor-block__head">
+            <legend class="editor-block__title">03 · Servicios y Tarifas</legend>
+            <button type="button" class="ghost-pill ghost-pill--light ghost-pill--sm" id="addServiceBtn">+ Agregar servicio</button>
+          </div>
+          <div id="servicesContainer" class="services-editor"></div>
+        </fieldset>
+
+        <!-- 4. Reseñas -->
+        <fieldset class="editor-block">
+          <legend class="editor-block__title">04 · Reputación en Google</legend>
+          <div class="field-grid">
+            <label class="field">
+              <span class="field__label">Calificación (ej. 4.9)</span>
+              <input type="text" name="reviews.score" class="field__input" />
+            </label>
+            <label class="field">
+              <span class="field__label">Texto de conteo</span>
+              <input type="text" name="reviews.countText" class="field__input" />
+            </label>
+          </div>
+          <label class="field field--mt">
+            <span class="field__label">Cita destacada de cliente</span>
+            <input type="text" name="reviews.quote" class="field__input" />
+          </label>
+        </fieldset>
+      </form>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="storage.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
