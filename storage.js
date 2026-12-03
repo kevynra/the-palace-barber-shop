@@ -52,11 +52,12 @@ window.PalaceStorage = (() => {
     const endpoint = `${baseUrl}/rest/v1/${cfg.tableName}?id=eq.${encodeURIComponent(cfg.rowId)}&select=data`;
 
     try {
+      const headers = { apikey: cfg.supabaseAnonKey };
+      if (cfg.supabaseAnonKey.startsWith('eyJ')) {
+        headers.Authorization = `Bearer ${cfg.supabaseAnonKey}`;
+      }
       const res = await fetch(endpoint, {
-        headers: {
-          apikey: cfg.supabaseAnonKey,
-          Authorization: `Bearer ${cfg.supabaseAnonKey}`
-        },
+        headers,
         cache: 'no-store'
       });
       if (!res.ok) throw new Error('Supabase read error');

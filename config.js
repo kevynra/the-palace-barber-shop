@@ -1,8 +1,8 @@
 window.PALACE_CONFIG = {
   // Pega aquí tus credenciales de Supabase cuando crees el proyecto gratis en supabase.com
   // Mientras estén vacías, el panel funciona en modo prueba local (localStorage).
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://butkysoblyoterrorcnb.supabase.co',
+  supabaseAnonKey: 'sb_publishable_t161RHyum2YimRJGwZLiIg_SCyu4IRT',
   tableName: 'site_config',
   rowId: 'main',
   localStorageKey: 'palace_barber_content_v1',
