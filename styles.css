@@ -1153,6 +1153,10 @@ button {
   z-index: 1;
 }
 
+.palace-map .dark-tiles {
+  filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(95%) grayscale(88%);
+}
+
 /* Custom pulsing editorial pin */
 .palace-pin {
   position: relative;
